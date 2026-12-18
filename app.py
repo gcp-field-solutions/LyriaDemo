@@ -69,6 +69,8 @@ def same_origin(origin: str, request: WebRequest) -> bool:
 
 
 app = FastAPI(title='配乐实验室', description='Lyria · 本地教学 Demo')
+from lyria4 import router as lyria4_router
+app.include_router(lyria4_router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts())
 app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
 generation_lock = threading.Lock()
@@ -108,6 +110,11 @@ def model_lifecycle_page():
 @app.get('/')
 def home():
     return FileResponse(ROOT / 'static' / 'index.html')
+
+
+@app.get('/lyria4', include_in_schema=False)
+def lyria4_page():
+    return FileResponse(ROOT / 'static' / 'lyria4.html')
 
 
 @app.get('/api/catalog')

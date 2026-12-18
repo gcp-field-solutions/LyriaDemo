@@ -72,7 +72,7 @@ DOC_ADC = _doc(
 DOC_GEMINI_MUSIC = _doc(
     'Gemini API 上的 Lyria（对照，不是本 Demo）',
     'https://ai.google.dev/gemini-api/docs/music-generation',
-    'API Key 那条已有 lyria-4 / lyria-3.5。本 Demo 只走 Vertex + ADC，模型 ID 是 lyria-3-pro-preview。',
+    'API Key 那条已有 lyria-4 / lyria-3.5。原有成曲页走 Vertex + ADC，模型 ID 是 lyria-3-pro-preview；新增 /lyria4 独立使用付费层 API Key。',
 )
 
 MODELS = {

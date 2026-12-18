@@ -50,16 +50,17 @@
       "id": "lyria-4",
       "api": "Gemini Developer API · v1beta · API Key",
       "stage": "GA",
-      "status": "reference",
+      "status": "active",
       "retirement_date": null,
       "retirement_kind": "unannounced",
       "replacement": null,
-      "notes": "2026-12-15 新版，支持器乐参考音频、多轮编辑、stem 编辑；不支持图像。此 Demo 的 ADC Cloud 适配器未接入此独立 API。",
+      "notes": "GA。/lyria4 已接入 Developer API：文字成曲、纯器乐参考、直接编曲、多轮编辑与声部指令，MP3/WAV；无图像输入。未公布下架日期。",
       "sources": [
         "https://aistudio.google.com/docs/models/lyria-4",
-        "https://ai.google.dev/gemini-api/docs/deprecations"
+        "https://ai.google.dev/gemini-api/docs/deprecations",
+        "https://aistudio.google.com/docs/music-generation"
       ],
-      "integrated": false
+      "integrated": true
     },
     {
       "id": "lyria-3.5",
@@ -93,6 +94,6 @@
   "updates": [
     "Cloud Clip/Pro 仍为 Preview，Lyria 2 为 GA；官方未公布这些 Cloud 模型的退役日期。",
     "移除把 Lyria RealTime 当作可用能力的旧说明：该 Developer API 已于 2026-12-15 关闭。",
-    "新增 Lyria 4 的官方能力说明与入口边界；保留 Cloud ADC 鉴权，不自动改用 API Key 或把图片发给不支持图像的模型。"
+    "新增 /lyria4 创作与多轮编辑工作台，服务端独立配置 Gemini Developer API 密钥；Cloud ADC 工作台保留。"
   ]
 }
