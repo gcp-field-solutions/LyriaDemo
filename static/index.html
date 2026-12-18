@@ -10,6 +10,7 @@
 <button class="nav" data-page="score">配乐</button>
 <button class="nav" data-page="learn">入门指南</button>
 <button class="nav" data-page="sources">官方资料 ↗</button>
+<a href="/models" target="_blank" rel="noopener">模型状态与下架 ↗</a>
 </nav>
 <span class="local">● 本地运行 · Python SDK</span>
 </header>
@@ -24,10 +25,10 @@
 <article class="card"><h2>三页分别是谁</h2><p>「短片」= Clip，Interactions，global，约 30 秒。「成曲」= Pro，同一条 API，最多约 184 秒。「配乐」= lyria-002 predict，us-central1，WAV 器乐。</p></article>
 <article class="card"><h2>先做这三件事</h2><p>① 短片页生成器乐吉他，听大约 30 秒<br>② 成曲页打开时间轴样例，看时长写在提示词里<br>③ 配乐页试 negative_prompt 和 seed（不能一起开「一次出几条」）</p></article>
 </div>
-<article class="card compare-card"><h2>官方原生支持哪些能力？</h2><p class="hint">核查日期 2026-09-11。Lyria 3 没有 negative_prompt。歌声语言没有普通话。</p><div id="model-rules"></div></article>
+<article class="card compare-card"><h2>官方原生支持哪些能力？</h2><p class="hint">核查日期 2026-12-18。Lyria 3 没有 negative_prompt。歌声语言没有普通话。</p><div id="model-rules"></div></article>
 <article class="card compare-card"><h2>三个工作台怎么选？</h2><p class="hint">先对场景，再进对应页。样例不会跨页。</p><div id="compare-models"></div></article>
 <article class="card compare-card"><h2>短片 / 成曲 / 配乐</h2><p class="hint">这不是三个按钮那么简单：成曲换了模型 ID 和时长；配乐换了 API 和区域。</p><div id="compare-methods"></div></article>
-<article class="card compare-card"><h2>Vertex Interactions、Gemini API、RealTime</h2><p class="hint">本 Demo 只走 Vertex + ADC。API Key 的 lyria-3.5、流式合奏都不是这个按钮。</p><div id="compare-api"></div></article>
+<article class="card compare-card"><h2>Vertex Interactions、Gemini API、RealTime</h2><p class="hint">本 Demo 只走 Vertex + ADC。API Key 的 lyria-4 / lyria-3.5、流式合奏都不是这个按钮。</p><div id="compare-api"></div></article>
 <article class="card compare-card"><h2>什么时候不选 Lyria？</h2><p class="hint">念稿请回 TTS。接待请回 Live。</p><div id="compare-why"></div></article>
 <article class="card compare-card"><h2>业务怎么选型？</h2><p class="hint">定价以官方价目为准。Preview 模型会变。</p><div id="compare-fit"></div></article>
 <article class="card compare-card"><h2>每个开关的业务价值</h2><p class="hint">短片/成曲第 02 步每个开关下面也有同样的说明。</p><div id="feature-value"></div></article>
@@ -36,7 +37,7 @@
 <article class="card document" id="guide-content">正在读取学习指南…</article>
 </section>
 <section id="sources" hidden>
-<div class="page-title"><div class="eyebrow">OFFICIAL REFERENCES · 2026.09.11</div><h1>有出处，才有底气。</h1><p>按用途整理官方入口。文档会更新，请以对应服务与模型页为准。</p></div>
+<div class="page-title"><div class="eyebrow">OFFICIAL REFERENCES · 2026.12.18</div><h1>有出处，才有底气。</h1><p>按用途整理官方入口。文档会更新，请以对应服务与模型页为准。</p></div>
 <div id="source-links" class="source-list"></div>
 <article class="card document" id="source-content"></article>
 </section>

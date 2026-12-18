@@ -19,13 +19,12 @@ def test_clip_plan_rejects_wrong_region():
         raise AssertionError('expected UserError')
 
 
-def test_score_plan_rejects_global():
-    try:
-        plan(Request(engine='score', model=MODEL_SCORE, prompt='orchestra', location='global'))
-    except UserError as error:
-        assert 'us-central1' in str(error) or 'global' in str(error)
-    else:
-        raise AssertionError('expected UserError')
+def test_score_plan_supports_global_and_regional_hosts():
+    global_plan = plan(Request(engine='score', model=MODEL_SCORE, prompt='orchestra', location='global'))
+    assert global_plan['endpoint'].startswith('https://aiplatform.googleapis.com/')
+    assert '/locations/global/' in global_plan['endpoint']
+    regional = plan(Request(engine='score', model=MODEL_SCORE, prompt='orchestra', location='us-central1'))
+    assert regional['endpoint'].startswith('https://us-central1-aiplatform.googleapis.com/')
 
 
 class DummyAudio:

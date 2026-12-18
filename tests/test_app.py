@@ -27,7 +27,7 @@ def test_home_and_static(client):
 
 def test_catalog_and_docs(client):
     catalog = client.get('/api/catalog').json()
-    assert catalog['checked'] == '2026-09-11'
+    assert catalog['checked'] == '2026-12-18'
     assert catalog['project_configured'] is False
     assert [item['id'] for item in catalog['workspaces']] == ['clip', 'song', 'score']
     assert all(item.get('docs') and item.get('fit') and item.get('surface') and item.get('positioning') for item in catalog['workspaces'])
@@ -48,7 +48,7 @@ def test_catalog_and_docs(client):
     assert clip.get('limit_impact')
     assert catalog['feature_value'][0][2] == '业务价值'
     assert catalog['api_out_of_demo'][0][1] == '业务价值'
-    assert any('RealTime' in row[0] for row in catalog['api_out_of_demo'])
+    assert not any('RealTime' in row[0] for row in catalog['api_out_of_demo'])
     assert any('PDF' in row[0] or 'GCS' in row[0] for row in catalog['api_out_of_demo'])
     assert not any('最多 3 张' in row[2] for row in catalog['api_out_of_demo'][1:])
     assert not any('一次最多约 10 张' in row[0] for row in catalog['api_out_of_demo'][1:])

@@ -1,6 +1,6 @@
 # Lyria 学习指南
 
-核查日期：2026-09-11。这不是 Google 官方产品。
+核查日期：2026-12-18。这不是 Google 官方产品。
 
 ## 1. 能干什么 / 不能干什么
 
@@ -8,7 +8,7 @@
 
 **能干什么：** 短广告、循环垫乐、片头片尾、看着海报出配乐、指定歌词或时间轴、用 seed 冻住一条器乐。
 
-**不能干什么：** 当 TTS 念稿、当 Live 语音助手、实时合奏（那是 Lyria RealTime）、克隆某位歌手、保证普通话流行歌、开一首无限长的电台。生成音频带 SynthID 水印。
+**不能干什么：** 当 TTS 念稿、当 Live 语音助手、实时合奏（Lyria RealTime 已关闭）、克隆某位歌手、保证普通话流行歌、开一首无限长的电台。生成音频带 SynthID 水印。
 
 ---
 
@@ -24,7 +24,7 @@
 
 Vertex 上 Lyria 3 **不要** 走 `generateContent`。官方 CUJ 是 `client.interactions.create(...)`。
 
-Gemini API Key 那条可以用 `lyria-3.5`。本 Demo 只走 Vertex + ADC，成曲模型 ID 是 `lyria-3-pro-preview`。
+Gemini Developer API 已有 `lyria-4` / `lyria-3.5`。本 Demo 只走 Vertex + ADC，成曲模型 ID 是 `lyria-3-pro-preview`。
 
 ---
 
@@ -70,7 +70,7 @@ Lyria 3 **没有** `negative_prompt`。要排除鼓或人声，去配乐页。
 
 入门页那张表只列 **Lyria 自己有、但网页当场做不了** 的能力：
 
-- **Lyria RealTime**：边弹边听的流式合奏，另一条 WebSocket，不是这一页的「生成」。
+- **Lyria RealTime**：旧实时合奏 API 已于 2026-12-15 关闭，无自动转发。非实时新版 Lyria 4 参见生命周期页；Cloud ADC 工作台仍为 Lyria 3 / 2。
 - **PDF / GCS 图 / File API**：官方 Interactions 支持；本页只收浏览器 JPEG/PNG 内联（最多 10 张，合计约 100 MB）。
 
 下面这些 **不要** 写进那张表：TTS、Live、Chirp（别的产品）；模型不输出视频（Lyria 做不到，不是没接）。

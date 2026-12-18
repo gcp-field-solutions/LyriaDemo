@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-18",
+  "project": "LyriaDemo",
+  "models": [
+    {
+      "id": "lyria-3-clip-preview",
+      "api": "Gemini platform · Interactions · ADC",
+      "stage": "Preview",
+      "status": "active",
+      "retirement_date": null,
+      "retirement_kind": "unannounced",
+      "replacement": null,
+      "notes": "Cloud 当前仍为 Preview，约 30 秒；支持文本/图像输入。未公布退役日期。",
+      "sources": [
+        "https://docs.cloud.google.com/gemini/platform/models/lyria/lyria-3"
+      ],
+      "integrated": true
+    },
+    {
+      "id": "lyria-3-pro-preview",
+      "api": "Gemini platform · Interactions · ADC",
+      "stage": "Preview",
+      "status": "active",
+      "retirement_date": null,
+      "retirement_kind": "unannounced",
+      "replacement": null,
+      "notes": "Cloud 当前仍为 Preview，最长 184 秒；不把 Developer API 升级建议当作 Cloud 停服公告。",
+      "sources": [
+        "https://docs.cloud.google.com/gemini/platform/models/lyria/lyria-3"
+      ],
+      "integrated": true
+    },
+    {
+      "id": "lyria-002",
+      "api": "Gemini platform · predict · ADC",
+      "stage": "GA",
+      "status": "active",
+      "retirement_date": null,
+      "retirement_kind": "unannounced",
+      "replacement": null,
+      "notes": "Cloud GA 器乐。模型卡列 global，predict 参考仍示例 us-central1；现有 Demo 沿用已支持的区域，增加 global 支持。",
+      "sources": [
+        "https://docs.cloud.google.com/gemini/platform/models/lyria/lyria-002",
+        "https://docs.cloud.google.com/gemini/platform/reference/models/lyria-music-generation"
+      ],
+      "integrated": true
+    },
+    {
+      "id": "lyria-4",
+      "api": "Gemini Developer API · v1beta · API Key",
+      "stage": "GA",
+      "status": "reference",
+      "retirement_date": null,
+      "retirement_kind": "unannounced",
+      "replacement": null,
+      "notes": "2026-12-15 新版，支持器乐参考音频、多轮编辑、stem 编辑；不支持图像。此 Demo 的 ADC Cloud 适配器未接入此独立 API。",
+      "sources": [
+        "https://aistudio.google.com/docs/models/lyria-4",
+        "https://ai.google.dev/gemini-api/docs/deprecations"
+      ],
+      "integrated": false
+    },
+    {
+      "id": "lyria-3.5",
+      "api": "Gemini Developer API · API Key",
+      "stage": "GA",
+      "status": "reference",
+      "retirement_date": null,
+      "retirement_kind": "unannounced",
+      "replacement": null,
+      "notes": "另一套 API；当前无已公布下架日。不能直接填到本 Demo 的 Cloud 模型入口。",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/deprecations"
+      ],
+      "integrated": false
+    },
+    {
+      "id": "lyria-realtime-exp",
+      "api": "Gemini Developer API · Live Music",
+      "stage": "Experimental",
+      "status": "retired",
+      "retirement_date": "2026-12-15",
+      "retirement_kind": "fixed",
+      "replacement": null,
+      "notes": "Live Music / BidiGenerateMusic 已关闭且不自动转发；不再推荐为可用实时合奏能力。",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/deprecations"
+      ],
+      "integrated": false
+    }
+  ],
+  "updates": [
+    "Cloud Clip/Pro 仍为 Preview，Lyria 2 为 GA；官方未公布这些 Cloud 模型的退役日期。",
+    "移除把 Lyria RealTime 当作可用能力的旧说明：该 Developer API 已于 2026-12-15 关闭。",
+    "新增 Lyria 4 的官方能力说明与入口边界；保留 Cloud ADC 鉴权，不自动改用 API Key 或把图片发给不支持图像的模型。"
+  ]
+}

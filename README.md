@@ -1,8 +1,10 @@
 # 配乐实验室 · Lyria
 
+模型 GA/Preview 状态、官方下架日期与迁移建议：[生命周期核查表](docs/model-lifecycle.md)。运行中的 Demo 顶栏可打开“模型状态与下架”(`/models`)。核查日期：2026-12-18。
+
 本地教学 Demo：用浏览器试 **Vertex / Agent Platform 上的 Lyria 音乐生成**。Python FastAPI，没有 Node 前端。
 
-这不是 Google 官方产品。资料核查日期：**2026-09-11**。
+这不是 Google 官方产品。资料核查日期：**2026-12-18**。
 
 它也不是 Cloud TTS，不是 Gemini Live。Lyria 是作曲，不是念稿，也不是实时对话。
 
@@ -97,7 +99,7 @@ python3 -m venv .venv
 
 ## 本 Demo 明确不做
 
-Lyria RealTime 流式合奏、PDF / GCS / File API 大文件、TTS、Live。看图：本页 JPEG/PNG 最多 10 张、内联合计约 100 MB。详见「入门指南」。
+Lyria RealTime（已于 2026-12-15 关闭）、PDF / GCS / File API 大文件、TTS、Live。看图：本页 JPEG/PNG 最多 10 张、内联合计约 100 MB。详见「入门指南」。
 
 ## 架构
 
@@ -106,3 +108,5 @@ Lyria RealTime 流式合奏、PDF / GCS / File API 大文件、TTS、Live。看�
 ```
 浏览器  --HTTP-->  FastAPI (127.0.0.1:8004)  --HTTPS-->  Vertex Interactions / predict
 ```
+
+2026-12-18 核查：Cloud 的 Clip/Pro 仍为 Preview、Lyria 2 为 GA。`lyria-002` 的 API 请求可显式指定 `location=global`，Demo 会使用全局主机；默认保留 us-central1。Developer API 的 Lyria 4 与已关闭的 RealTime 见生命周期表。

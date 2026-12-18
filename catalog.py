@@ -1,4 +1,4 @@
-"""Official Lyria snapshot, checked 2026-09-11. No credentials here.
+"""Official Lyria snapshot, checked 2026-12-18. No credentials here.
 
 Lyria 3 Clip / Pro use Vertex Interactions API at location=global.
 Lyria 2 (lyria-002) uses publisher predict, typically us-central1.
@@ -11,7 +11,7 @@ def _doc(title, url, why):
     return {'title': title, 'url': url, 'why': why}
 
 
-CHECKED = '2026-09-11'
+CHECKED = '2026-12-18'
 
 MODEL_CLIP = 'lyria-3-clip-preview'
 MODEL_SONG = 'lyria-3-pro-preview'
@@ -72,7 +72,7 @@ DOC_ADC = _doc(
 DOC_GEMINI_MUSIC = _doc(
     'Gemini API 上的 Lyria（对照，不是本 Demo）',
     'https://ai.google.dev/gemini-api/docs/music-generation',
-    'API Key 那条可以用 lyria-3.5。本 Demo 只走 Vertex + ADC，模型 ID 是 lyria-3-pro-preview。',
+    'API Key 那条已有 lyria-4 / lyria-3.5。本 Demo 只走 Vertex + ADC，模型 ID 是 lyria-3-pro-preview。',
 )
 
 MODELS = {
@@ -93,7 +93,7 @@ MODELS = {
         'vocals': True,
     },
     MODEL_SCORE: {
-        'label': 'Lyria 2 · lyria-002',
+        'label': 'Lyria 2 · GA · lyria-002',
         'api': 'predict',
         'location': 'us-central1',
         'duration': '大约 32.8 秒',
@@ -139,9 +139,9 @@ COMPARE_METHODS = [
 
 COMPARE_API = [
     ['路径', '本 Demo', '不要当成同一个按钮'],
-    ['Vertex Interactions + ADC', '短片 / 成曲', 'Gemini API Key 的 lyria-3.5'],
+    ['Vertex Interactions + ADC', '短片 / 成曲', 'Gemini API Key 的 lyria-4 / lyria-3.5'],
     ['Vertex predict + ADC', '配乐 lyria-002', '把 Clip 的 Interactions 请求抄过来'],
-    ['Lyria RealTime 流式合奏', '入门页「网页故意没接」', '用生成按钮冒充实时编曲'],
+    ['Lyria RealTime（已于 2026-12-15 关闭）', '入门页「网页故意没接」', '用生成按钮冒充实时编曲'],
     ['Cloud TTS / Gemini Live', '另外两个 Demo', '让 Lyria 说话或听写'],
 ]
 
@@ -293,12 +293,6 @@ FEATURE_BLURBS = {
 API_OUT_OF_DEMO = [
     ['能力', '业务价值', '为什么网页 Demo 不做', '客户接入文档'],
     [
-        'Lyria RealTime 流式合奏',
-        '边弹边听、实时改风格，像合奏而不是等一条 MP3',
-        '那是另一条 WebSocket 产品，不是 Interactions 一次出一首。本页按钮会让人以为生成就是实时编曲。',
-        'Gemini API：实时音乐生成\nhttps://ai.google.dev/gemini-api/docs/music-generation',
-    ],
-    [
         'PDF / GCS 图 / File API 大文件',
         '分镜 PDF、云上海报、超过内联约 100 MB 的素材直接定情绪',
         '本页只收浏览器里的 JPEG/PNG 内联。官方还支持 PDF、image.uri（GCS）和更大文件走 File API。',
@@ -377,7 +371,7 @@ WORKSPACES = [
         'id': 'score', 'nav': '配乐',
         'eyebrow': 'LYRIA 2 · PREDICT',
         'title': '只要器乐垫底，走另一条 API。',
-        'lead': '这一页是 lyria-002 的 predict，不是 Interactions。默认区域 us-central1，不要抄短片页的 global。输出大约 32.8 秒 48 kHz WAV。提示词用美式英语。有 negative_prompt 和 seed。没有人声，也没有看图。',
+        'lead': '这一页是 lyria-002 的 predict，不是 Interactions。默认区域 us-central1；也可显式选 global，使用全局 API 主机。输出大约 32.8 秒 48 kHz WAV。提示词用美式英语。有 negative_prompt 和 seed。没有人声，也没有看图。',
         'positioning': {
             'official': '官方定位：Lyria 2。从文本生成器乐，30 秒量级 WAV。seed 与 sample_count 互斥。',
             'this_page': '本页：prompt + 可选排除项/seed → WAV。区域 us-central1。',

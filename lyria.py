@@ -155,8 +155,6 @@ def plan(r: Request) -> dict[str, Any]:
     location = (r.location or '').strip() or ENGINE_LOCATIONS[r.engine]
     if r.engine in {'clip', 'song'} and location != 'global':
         raise UserError('Lyria 3 只支持 global。不要抄配乐页的 us-central1。')
-    if r.engine == 'score' and location == 'global':
-        raise UserError('lyria-002 是区域 predict 接口。本 Demo 用 us-central1，不要填 global。')
     prompt = compose_prompt(r)
     images = decode_images(r)
     seed = parse_seed(r)
@@ -176,8 +174,9 @@ def plan(r: Request) -> dict[str, Any]:
         if seed is None:
             parameters['sample_count'] = r.sample_count
         body = {'instances': [instance], 'parameters': parameters}
+        host = 'aiplatform.googleapis.com' if location == 'global' else f'{location}-aiplatform.googleapis.com'
         endpoint = (
-            f'https://{location}-aiplatform.googleapis.com/v1/projects/'
+            f'https://{host}/v1/projects/'
             f'$PROJECT/locations/{location}/publishers/google/models/{MODEL_SCORE}:predict'
         )
         api = 'predict'
@@ -332,8 +331,9 @@ def generate_lyria2(r: Request, planned: dict[str, Any]) -> dict[str, Any]:
     session = AuthorizedSession(credentials)
     project = os.getenv('GOOGLE_CLOUD_PROJECT')
     location = planned['location']
+    host = 'aiplatform.googleapis.com' if location == 'global' else f'{location}-aiplatform.googleapis.com'
     url = (
-        f'https://{location}-aiplatform.googleapis.com/v1/projects/{project}'
+        f'https://{host}/v1/projects/{project}'
         f'/locations/{location}/publishers/google/models/{MODEL_SCORE}:predict'
     )
     response = session.post(url, json=planned['request'], timeout=180)
