@@ -135,3 +135,12 @@ def test_preview_ok_and_validation(client):
         'engine': 'clip', 'model': MODEL_CLIP, 'prompt': 'A short guitar piece.',
     })
     assert generate.status_code == 400
+
+
+def test_workspace_navigation_stays_in_same_tab(client):
+    import re
+    for path in ('/', '/lyria4'):
+        html = client.get(path).text
+        for nav in re.findall(r'<nav class="workspace-tabs".*?</nav>', html, re.S):
+            assert 'target="_blank"' not in nav
+    assert 'id="new-test"' in client.get('/lyria4').text

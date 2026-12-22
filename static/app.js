@@ -159,7 +159,7 @@ function workspaceHTML(spec){
   const actionLabel={clip:'生成短片',song:'生成成曲',score:'生成器乐配乐'}[spec.id];
   const tabs=Object.entries(workspacePresentation).map(([id,item])=>`<a href="#${id}" data-page="${id}" ${id===spec.id?'aria-current="page"':''}>${item.name}</a>`).join('');
   return `<section class="engine-page" id="page-${spec.id}" hidden aria-label="${view.name} 工作台">
-<div class="workspace-topline"><a href="#models">← 返回模型选择</a><nav class="workspace-tabs" aria-label="切换工作台"><a href="/lyria4" target="_blank" rel="noopener">Lyria 4 ↗</a>${tabs}</nav></div>
+<div class="workspace-topline"><a href="#models">← 返回模型选择</a><nav class="workspace-tabs" aria-label="切换工作台"><a href="/lyria4">Lyria 4</a>${tabs}</nav></div>
 <div class="hero"><div><div class="eyebrow">${view.name.toUpperCase()} · ${view.stage.toUpperCase()}</div><h1 tabindex="-1">${view.title}</h1><p>${view.lead}</p></div></div>
 <div class="workspace-facts">${view.facts.map(item=>`<span>${item}</span>`).join('')}</div>
 <div class="workspace"><div class="editor-col"><section class="card">
@@ -450,7 +450,7 @@ async function init(){
 }
 document.addEventListener('click',event=>{
   const destination=event.target.closest('a[href="/lyria4"]');
-  if(destination && busy){destination.target='_blank';destination.rel='noopener';}
+  if(destination && busy){event.preventDefault();report('loading','当前 Cloud 任务还在生成。请先完成或停止等待，再切换工作台。');return;}
   const link=event.target.closest('a[href^="#"]');
   if(!link) return;
   const name=link.getAttribute('href').slice(1);

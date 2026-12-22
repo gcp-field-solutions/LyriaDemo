@@ -1,6 +1,8 @@
  'use strict';
 const $ = id => document.getElementById(id);
 const tasks = window.lyriaTasks;
+let sessionStorageForTest;try{sessionStorageForTest=window.sessionStorage;}catch(_){sessionStorageForTest={getItem:()=>null,setItem:()=>{}};}
+const workspace=LyriaTaskStore.createWorkspaceSession({storage:sessionStorageForTest});
 let configured=false, preparing=false, selectedTaskId='', resultSignature='';
 function modeChanged() {
  const mode=$('mode').value;
@@ -8,7 +10,7 @@ function modeChanged() {
  $('mode-hint').textContent={new:'描述风格、情绪与配器；也可以指定歌词和大致时长。',style:'借鉴参考的音色与氛围，创作一首新曲；不保证复刻旋律。',arrange:'为纯器乐参考重新编曲，尽量保留原有时间结构。',edit:'先选择已完成版本，再描述本轮要改的部分；每轮只做一个声部操作。'}[mode];
 }
 $('mode').onchange=modeChanged;
-$('recipe').onchange=()=>{if($('recipe').value)$('prompt').value=$('recipe').value;};
+$('recipe').onchange=()=>{if($('recipe').value)$('prompt').value=$('recipe').value;saveDraft();};
 async function json(url, options) { const r = await fetch(url, options); let d; try { d = await r.json(); } catch (_) { throw Error('服务响应无法读取，请检查登录状态后恢复查询。'); } if (!r.ok) throw Error(typeof d.detail === 'string' ? d.detail : `请求失败 (${r.status})`); return d; }
 const post = (url, body) => json(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
 function duration(file) { return new Promise((resolve, reject) => { const a = new Audio(), url = URL.createObjectURL(file); const clean = () => {URL.revokeObjectURL(url); a.removeAttribute('src');}; a.onloadedmetadata = () => {const d=a.duration;clean(); Number.isFinite(d) ? resolve(d) : reject(Error('无法读取参考音频时长。'));}; a.onerror = () => {clean();reject(Error('无法读取参考音频，请换成有效 WAV / MP3。'));}; a.src=url; }); }
@@ -26,8 +28,18 @@ async function payload() {
   return r;
 }
 
+function saveDraft(){
+ const draft={};for(const id of ['mode','prompt','lyrics','format','recipe','previous'])draft[id]=$(id).value;draft.instrumental=$('instrumental').checked;
+ try{sessionStorageForTest.setItem('lyria4-draft-'+workspace.id,JSON.stringify(draft));}catch(_){}
+}
+function restoreDraft(){
+ try{const draft=JSON.parse(sessionStorageForTest.getItem('lyria4-draft-'+workspace.id)||'null');if(!draft)return;
+ for(const id of ['mode','prompt','lyrics','format','recipe','previous'])if(typeof draft[id]==='string')$(id).value=draft[id];
+ if(typeof draft.instrumental==='boolean')$('instrumental').checked=draft.instrumental;modeChanged();}catch(_){}
+}
+$('form').addEventListener('input',saveDraft);$('form').addEventListener('change',saveDraft);
 function currentTask() {
- return tasks.activeLyria4() || tasks.get(selectedTaskId) || tasks.list().find(t=>t.engine==='lyria4');
+ return tasks.list().find(t=>workspace.contains(t) && LyriaTaskStore.blocking.has(t.status)) || (workspace.contains(tasks.get(selectedTaskId))?tasks.get(selectedTaskId):null) || tasks.list().find(t=>workspace.contains(t));
 }
 function controls() {
  const active=tasks.activeLyria4(), task=currentTask();
@@ -36,8 +48,8 @@ function controls() {
  $('generate').classList.toggle('generate-pending',!!busy);
  $('generate').replaceChildren();
  if(busy) {const spinner=document.createElement('span');spinner.className='task-pulse';spinner.setAttribute('aria-hidden','true');$('generate').append(spinner);}
- const text=document.createElement('span');text.textContent=preparing&&!active?'正在检查输入…':active?LyriaTaskStore.labels[active.status]+'…':'生成这一版';$('generate').append(text);
- $('preview').disabled=preparing;
+ const text=document.createElement('span');text.textContent=preparing&&!active?'正在检查输入…':active?(workspace.contains(active)?LyriaTaskStore.labels[active.status]+'…':'其他测试任务未结束'):'生成这一版';$('generate').append(text);
+ $('preview').disabled=preparing;$('new-test').disabled=preparing;
  $('pause').disabled=!task?.ticket || !LyriaTaskStore.live.has(task.status);
  $('resume').disabled=!task?.ticket || !['paused','unknown'].includes(task.status);
  $('forget').disabled=!task || !['paused','unknown'].includes(task.status);
@@ -58,10 +70,10 @@ function tick() {
  const task=currentTask();if(task)$('task-elapsed').textContent=task.label==='Lyria 4 · 历史版本'&&!task.lastCheckedAt?'生成耗时未记录':(LyriaTaskStore.live.has(task.status)?'已等待 ':'提交后 ')+window.lyriaTaskDuration(task);
 }
 function renderResults() {
- const versions=tasks.list().filter(t=>t.engine==='lyria4' && t.status==='completed' && t.result).sort((a,b)=>a.startedAt-b.startedAt);
+ const versions=tasks.list().filter(t=>workspace.contains(t) && t.status==='completed' && t.result).sort((a,b)=>a.startedAt-b.startedAt);
  const signature=JSON.stringify(versions.map(t=>[t.id,t.result.audio_url]));if(signature===resultSignature)return;resultSignature=signature;
  const previous=$('previous').value;$('results').replaceChildren();$('previous').replaceChildren(new Option('选择已完成版本',''));
- if(!versions.length){const p=document.createElement('p');p.className='empty';p.textContent='音乐完成后会显示在这里，也会在顶栏「消息」中提醒你。';$('results').append(p);}
+ if(!versions.length){const p=document.createElement('p');p.className='empty';p.textContent='这是一个新的测试。生成后，当前测试的版本会显示在这里；历史作品可从顶栏「消息」打开。';$('results').append(p);}
  versions.forEach((task,i)=>{
   const v=task.result;$('previous').add(new Option(`版本 ${i+1} · ${task.summary.slice(0,35)}`,task.ticket));
   const article=document.createElement('article');article.className='version';article.id='task-'+task.id;
@@ -71,7 +83,7 @@ function renderResults() {
   audio.onerror=()=>{$('status').textContent='这个版本的音频暂不可用。任务凭证可能已过期，请检查登录状态。';$('status').classList.add('task-status-error');};
   const download=document.createElement('a');download.textContent='下载音乐';download.href=v.audio_url+'?download=true';download.download=`lyria4-v${i+1}.${v.format}`;
   const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='接着修改';
-  edit.onclick=()=>{$('mode').value='edit';modeChanged();$('previous').value=task.ticket;$('instrumental').checked=false;$('lyrics').value='';$('prompt').value='';$('prompt').focus();};
+  edit.onclick=()=>{$('mode').value='edit';modeChanged();$('previous').value=task.ticket;$('instrumental').checked=false;$('lyrics').value='';$('prompt').value='';saveDraft();$('prompt').focus();};
   const row=document.createElement('div');row.className='button-row';row.append(download,edit);article.append(heading,prompt,audio,row);
   if(v.text){const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='歌曲结构与歌词';pre.textContent=v.text;details.append(summary,pre);article.append(details);}
   $('results').prepend(article);
@@ -80,7 +92,8 @@ function renderResults() {
 }
 function selectFromHash() {
  if(!location.hash.startsWith('#task-'))return;
- const id=location.hash.slice(6), task=tasks.get(id);if(!task)return;selectedTaskId=id;showProgress();
+ const id=location.hash.slice(6), task=tasks.get(id);if(!task || task.engine!=='lyria4')return;const previousWorkspace=workspace.id;workspace.open(task);selectedTaskId=id;
+ if(previousWorkspace!==workspace.id){$('form').reset();modeChanged();}update();if(previousWorkspace!==workspace.id)restoreDraft();
  const target=task.status==='completed'?document.getElementById('task-'+id):$('generation-progress');target?.scrollIntoView({block:'start'});tasks.markRead(id);
 }
 function update(){renderResults();showProgress();controls();}
@@ -93,7 +106,7 @@ $('form').onsubmit=async event=>{
  event.preventDefault();if(preparing || tasks.activeLyria4())return;
  preparing=true;controls();$('status').textContent='正在检查输入并准备提交…';$('status').classList.remove('task-status-error');
  try {
-  const body=await payload();const operation=tasks.submit(body);
+  const body=await payload();const operation=tasks.submit(body,{workspaceId:workspace.id});
   // A task record is created synchronously before the paid POST is sent.
   update();$('generation-progress').scrollIntoView({block:'nearest'});
   const task=await operation;selectedTaskId=task.id;$('status').textContent='任务状态与结果会同步显示在顶栏「消息」中。';
@@ -103,8 +116,19 @@ $('form').onsubmit=async event=>{
 $('pause').onclick=()=>{const task=currentTask();if(task)tasks.pause(task.id);};
 $('resume').onclick=()=>{const task=currentTask();if(task)tasks.resume(task.id);};
 $('forget').onclick=()=>{const task=currentTask();if(task){tasks.forget(task.id);selectedTaskId='';update();}};
+$('new-test').onclick=()=>{
+ if(preparing)return;
+ document.querySelectorAll('audio').forEach(audio=>audio.pause());
+ workspace.newTest();selectedTaskId='';resultSignature='';
+ $('form').reset();$('recipe').value='';$('reference').value='';modeChanged();
+ $('preview-status').textContent='';$('payload').textContent='先点「预览请求」。';$('payload').parentElement.open=false;
+ document.querySelectorAll('#form details').forEach(details=>details.open=false);
+ history.replaceState(null,'',location.pathname);$('status').classList.remove('task-status-error');
+ $('status').textContent='已新建测试。历史任务和作品仍可从消息盒子查看。';update();
+ $('prompt').focus({preventScroll:true});
+};
 $('open-messages').onclick=()=>document.getElementById('message-button').click();
 window.addEventListener('hashchange',selectFromHash);
 window.addEventListener('lyria-task-tick',tick);
-tasks.subscribe(update);modeChanged();update();selectFromHash();
+tasks.subscribe(update);modeChanged();update();selectFromHash();restoreDraft();
 json('/api/lyria4/config').then(data=>{configured=data.configured;$('status').textContent=configured?'已就绪。点击生成后，可在状态卡和顶栏「消息」中查看进度。':'服务端尚未配置付费层密钥。';controls();}).catch(error=>{$('status').textContent=error.message;});

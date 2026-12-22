@@ -89,3 +89,21 @@ test('migration respects an old ticket expiry instead of promising that its audi
   const s=setup({'lyria4-demo-v1':JSON.stringify({versions:[{ticket:expired,audio_url:'/audio/expired',prompt:'old'}]})});
   s.tasks.recover();const t=s.tasks.list()[0];assert.equal(t.status,'expired');assert.equal(t.result,null);assert.equal(s.calls.length,0);
 });
+
+test('a fresh workspace excludes legacy history; opening one result is explicit',()=>{
+ const {createWorkspaceSession}=require('../static/task-store.js');let id=0;
+ const storage={getItem:()=>null,setItem(){}};
+ const workspace=createWorkspaceSession({storage,makeId:()=>`workspace-${++id}`});
+ const old={id:'old',engine:'lyria4',status:'completed'};
+ assert.equal(workspace.contains(old),false);workspace.open(old);assert.equal(workspace.contains(old),true);
+ workspace.newTest();assert.equal(workspace.contains(old),false);
+});
+test('new tests isolate versions without deleting tasks, and survive same-tab page changes',async()=>{
+ const {createWorkspaceSession}=require('../static/task-store.js');const s=setup();let id=0;
+ const workspace=createWorkspaceSession({storage:s.storage,makeId:()=>`workspace-${++id}`});
+ const task=await s.tasks.submit({prompt:'jazz'},{workspaceId:workspace.id});
+ assert.equal(workspace.contains(task),true);workspace.newTest();assert.equal(workspace.contains(task),false);
+ assert.equal(s.tasks.get(task.id).ticket,'offline-ticket');
+ const restored=createWorkspaceSession({storage:s.storage,makeId:()=>`workspace-${++id}`});assert.equal(restored.id,workspace.id);assert.equal(restored.contains(task),false);
+ restored.open(task);assert.equal(restored.contains(task),true);
+});

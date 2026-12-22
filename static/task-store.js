@@ -116,10 +116,10 @@
       const task=get(id); if(!task?.ticket || !['paused','unknown'].includes(task.status)) return;
       stopTimer(id);watchStarted.set(id,now());patch(id,{status:'generating',message:'正在恢复查询同一个云端任务，不会重新生成。'});schedule(id,0);
     }
-    async function submit(body) {
+    async function submit(body, context = {}) {
       merge(); if(activeLyria4()) throw Error('已有未结束或待确认的任务，请先查看消息盒子。');
       const title={new:'文字创作',style:'器乐风格参考',arrange:'重新编曲',edit:'版本编辑'}[body.mode]||'文字创作';
-      const task=add({engine:'lyria4',label:'Lyria 4 · '+title,summary:body.prompt.trim().slice(0,160),format:body.format,message:'正在提交音乐任务，请等待服务器返回任务凭证。'});
+      const task=add({engine:'lyria4',workspaceId:context.workspaceId,label:'Lyria 4 · '+title,summary:body.prompt.trim().slice(0,160),format:body.format,message:'正在提交音乐任务，请等待服务器返回任务凭证。'});
       try {
         const data=await json('/api/lyria4/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
         if(!data.ticket) throw Error('服务器未返回任务凭证。');
@@ -170,7 +170,18 @@
         add({engine:'lyria4',label:'Lyria 4 · 待恢复任务',summary:String(summary).slice(0,160),ticket:old.pending,expiresAt:migratedExpiry(old.pending),status:'generating',message:'已找到上次任务，正在恢复查询。'});
       }
     }
-    return {get,list,add,patch,submit:body=>options.withSubmitLock?options.withSubmitLock(()=>submit(body)):submit(body),pause,resume,forget,markRead,recover,leave,dispose,activeLyria4,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},get storageAvailable(){return storageAvailable;},session};
+    return {get,list,add,patch,submit:(body,context)=>options.withSubmitLock?options.withSubmitLock(()=>submit(body,context)):submit(body,context),pause,resume,forget,markRead,recover,leave,dispose,activeLyria4,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},get storageAvailable(){return storageAvailable;},session};
   }
-  return {create,labels,live,terminal,blocking,KEY};
+  function createWorkspaceSession({storage, makeId = () => globalThis.crypto.randomUUID()}) {
+    const key='lyria4-current-test-v1';let value;
+    try{value=JSON.parse(storage.getItem(key)||'null');}catch(_){}
+    if(!value || typeof value.id!=='string' || !Array.isArray(value.openedIds))value={id:makeId(),openedIds:[]};
+    function save(){try{storage.setItem(key,JSON.stringify(value));}catch(_){}return value.id;}
+    save();
+    return {get id(){return value.id;},newTest(){value={id:makeId(),openedIds:[]};return save();},
+      open(task){if(task.workspaceId){if(task.workspaceId!==value.id)value={id:task.workspaceId,openedIds:[]};}
+        else if(!value.openedIds.includes(task.id))value={id:makeId(),openedIds:[task.id]};save();},
+      contains(task){return !!task && task.engine==='lyria4' && (task.workspaceId===value.id || value.openedIds.includes(task.id));}};
+  }
+  return {create,createWorkspaceSession,labels,live,terminal,blocking,KEY};
 });
