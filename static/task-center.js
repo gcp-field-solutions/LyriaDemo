@@ -75,6 +75,8 @@
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
   tasks.subscribe(render);render();tasks.recover();
   window.addEventListener('storage',event=>{if(event.key===LyriaTaskStore.KEY){tasks.recover();render();}});
+  window.addEventListener('focus',()=>tasks.recover());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tasks.recover();});
   window.addEventListener('pagehide',()=>{tasks.leave();tasks.dispose();});
   window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   setInterval(()=>{if(opened)list.querySelectorAll('[data-task-elapsed]').forEach(el=>{const task=tasks.get(el.dataset.taskElapsed);if(task)el.textContent=(live.has(task.status)?'已等待 ':'用时 ')+duration(task);});window.dispatchEvent(new Event('lyria-task-tick'));},1000);

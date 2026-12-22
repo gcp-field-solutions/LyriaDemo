@@ -19,12 +19,15 @@
     function read(key) { try { return JSON.parse(storage.getItem(key) || 'null'); } catch (_) { return null; } }
     function merge() {
       const saved = read(KEY);
-      if (!Array.isArray(saved)) return;
+      if (!Array.isArray(saved)) return false;
+      let changed=false;
       for (const task of saved) {
         if (!task || !task.id || !labels[task.status]) continue;
-        if (!rows.has(task.id) || task.updatedAt > rows.get(task.id).updatedAt) rows.set(task.id, task);
+        if (!rows.has(task.id) || task.updatedAt > rows.get(task.id).updatedAt) {rows.set(task.id, task);changed=true;}
       }
+      return changed;
     }
+    function notify(){for(const listener of listeners)listener(list());}
     function list() { return [...rows.values()].filter(t => t.status !== 'dismissed').sort((a,b) => b.startedAt-a.startedAt); }
     function legacySave() {
       const old = read(LEGACY) || {};
@@ -43,7 +46,7 @@
         const kept=new Set(retained.map(t=>t.id));for(const id of rows.keys())if(!kept.has(id))rows.delete(id);
         storage.setItem(KEY,JSON.stringify(retained)); legacySave(); storageAvailable = options.persistent!==false;
       } catch (_) { storageAvailable = false; }
-      for (const listener of listeners) listener(list());
+      notify();
     }
     function get(id) { return rows.get(id); }
     function stopTimer(id) { if(timers.has(id)) cancel(timers.get(id)); timers.delete(id); epochs.set(id,(epochs.get(id)||0)+1); }
@@ -92,7 +95,7 @@
       const epoch=epochs.get(id)||0; inFlight.add(id);
       try {
         const data=await json('/api/lyria4/jobs/'+encodeURIComponent(task.ticket),globalThis.AbortSignal?.timeout?{signal:globalThis.AbortSignal.timeout(90000)}:undefined);
-        merge();
+        if(merge())notify();
         if(disposed || epoch!==(epochs.get(id)||0) || !live.has(get(id)?.status)) return;
         if(data.status==='completed' && data.audio_url) {
           patch(id,{status:'completed',message:'音乐已完成，可试听、下载或接着修改。',lastCheckedAt:now(),result:{audio_url:data.audio_url,format:data.format||task.format||'mp3',text:data.text||'',bytes:data.bytes||0}});
@@ -103,7 +106,7 @@
           patch(id,{status,message:data.message||(status==='finalizing'?'歌曲结构已返回，正在等待最终音频。':'云端正在作曲，通常需一至数分钟。'),lastCheckedAt:now()});
         }
       } catch(error) {
-        merge();
+        if(merge())notify();
         if(disposed || epoch!==(epochs.get(id)||0) || !live.has(get(id)?.status)) return;
         if([404,410].includes(error.status) || (error.status===403 && /任务凭证/.test(error.message))) patch(id,{status:'expired',message:error.message,lastCheckedAt:now()});
         else patch(id,{status:'unknown',message:error.message+' 任务状态待确认；请恢复查询同一任务，不要重复生成。',lastCheckedAt:now()});
@@ -132,13 +135,16 @@
       return get(task.id);
     }
     function recover() {
-      merge();
+      const changed=merge();
       for(const task of list()) {
+        if(!live.has(task.status) && (timers.has(task.id)||inFlight.has(task.id)))stopTimer(task.id);
         if(task.status==='expired') continue;
         if(now()>=task.expiresAt) {expire(task.id);continue;}
         if(task.engine==='lyria4' && task.ticket && live.has(task.status)) schedule(task.id,0);
         else if(task.engine==='lyria4' && task.status==='submitting' && task.owner!==session) patch(task.id,{status:'unknown',message:'上次提交未取得任务凭证，结果待确认。请先检查原页面，不要重复生成。'});
       }
+      // Storage events must update every view, without writing storage again.
+      if(changed)notify();
     }
     function leave() {
       for(const task of list()) {

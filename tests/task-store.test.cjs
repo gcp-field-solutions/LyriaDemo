@@ -107,3 +107,21 @@ test('new tests isolate versions without deleting tasks, and survive same-tab pa
  const restored=createWorkspaceSession({storage:s.storage,makeId:()=>`workspace-${++id}`});assert.equal(restored.id,workspace.id);assert.equal(restored.contains(task),false);
  restored.open(task);assert.equal(restored.contains(task),true);
 });
+
+test('completion merged from another page notifies workspace subscribers without another paid request',async()=>{
+ const s=setup();const task=await s.tasks.submit({prompt:'jazz'},{workspaceId:'current'});
+ const other=create({...s.env,session:'other-page'});
+ const updates=[];s.tasks.subscribe(rows=>updates.push(rows.find(t=>t.id===task.id).status));
+ other.patch(task.id,{status:'completed',result:{audio_url:'/audio/existing',format:'mp3'}});
+ s.tasks.recover();assert.equal(s.tasks.get(task.id).status,'completed');
+ assert.deepEqual(updates,['completed']);assert.equal(s.calls.filter(c=>c.method==='POST').length,1);
+ s.tasks.recover();assert.deepEqual(updates,['completed']);
+});
+
+test('late running response cannot leave workspace spinning after another page completed the task',async()=>{
+ let finish;
+ const s=setup({},(u,i,r)=>i?.method==='POST'?r({ticket:'offline-ticket'}):new Promise(resolve=>finish=()=>resolve(r({status:'in_progress'}))));
+ const t=await s.tasks.submit({prompt:'jazz'});await s.tick();const updates=[];s.tasks.subscribe(rows=>updates.push(rows.find(x=>x.id===t.id).status));
+ const other=create({...s.env,session:'other-page'});other.patch(t.id,{status:'completed',result:{audio_url:'/audio/existing',format:'mp3'}});
+ finish();await new Promise(r=>setImmediate(r));assert.deepEqual(updates,['completed']);assert.equal(s.timers.size,0);
+});
