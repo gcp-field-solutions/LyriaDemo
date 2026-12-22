@@ -2,23 +2,37 @@
 
 模型 GA/Preview 状态、官方下架日期与迁移建议：[生命周期核查表](docs/model-lifecycle.md)。运行中的 Demo 顶栏可打开“模型状态与下架”(`/models`)。核查日期：2026-12-18。
 
-本地教学 Demo：用浏览器试 **Vertex / Agent Platform 上的 Lyria 音乐生成**。Python FastAPI，没有 Node 前端。
+音乐 API 教学 Demo：在浏览器体验 **Cloud 上的 Lyria 3 / 2** 与 **Gemini Developer API 上的 Lyria 4**。Python FastAPI，没有 Node 前端。
 
 这不是 Google 官方产品。资料核查日期：**2026-12-18**。
 
 它也不是 Cloud TTS，不是 Gemini Live。Lyria 是作曲，不是念稿，也不是实时对话。
 
+## 首页与演示路线
+
+首页先展示能力总览、四个模型的任务卡片及关键边界。每张卡直接给出适用场景、时长、输入输出与 GA / Preview 状态；「展开逐项对比」补充平台、鉴权与模型 ID。能力信息复核日期：2026-12-22。
+
+建议先用首页解释「文字生成音乐 → 按任务选模型 → 了解输入和编辑边界」，再进入工作台。首次演示可选 Lyria 4 的默认爵士器乐，先免费预览请求，再按需付费生成。
+
+- 首页 `/`；模型选择 `/#models`；能力边界 `/#boundaries`。
+- Lyria 4 `/lyria4`：新作、器乐参考、编曲及多轮编辑。
+- Cloud 工作台 `/#clip`、`/#song`、`/#score`：核心描述和生成试听优先，歌词、图片、种子及 API 配置按需展开。
+- 入门与接入指南 `/#learn`、官方资料 `/#sources`；模型状态 `/models`。
+
+首页比较的是本 Demo 已接入的四个工作台，非全部 Lyria 型号。Lyria 4 支持器乐参考与编辑，不支持图片；图片作曲仍选 Lyria 3。Cloud 三页与 Lyria 4 的鉴权分别配置。
+
 ## 你能在页面上试什么
 
-| 顶栏 | 模型 | 区域 | 做什么 |
+| 工作台 | 模型 | 区域 / 平台 | 做什么 |
 | --- | --- | --- | --- |
+| 创作与编辑 | `lyria-4`（GA） | Gemini Developer API | 约 45 秒至 5 分钟；纯器乐参考、多轮编辑、MP3 / WAV |
 | 短片 | `lyria-3-clip-preview`（Preview） | `global` | 大约 30 秒 MP3；可人声、可器乐、可看图 |
 | 成曲 | `lyria-3-pro-preview`（Preview） | `global` | 最多大约 184 秒；时间戳、歌词、结构写进提示词 |
 | 配乐 | `lyria-002` | `us-central1` | 大约 32.8 秒 48 kHz WAV 器乐；`negative_prompt` / `seed` |
 
-预览请求**不会**调用 Google。点「生成」才会请求 Vertex，并可能产生费用。成曲常要等一两分钟。
+预览请求**不会**调用 Google。点「生成」或编辑才会请求对应平台，并可能产生费用。成曲常要等一至数分钟。
 
-Lyria **不是万能接口**。官方定位是 **从提示词（和可选图片）生成音乐**。顶栏三页对应三条官方入口，不要混用。
+Lyria **不是万能接口**。它从文字及模型支持的参考素材生成音乐。Cloud 三页使用 ADC；Lyria 4 使用服务端 API Key，模型名和请求格式不要混用。
 
 ## 1. 准备 Cloud 项目
 
@@ -55,10 +69,10 @@ python3 -m venv .venv
 
 ## 3. 建议的点击顺序
 
-1. **短片**页 → 样例「器乐吉他」→ 预览 → 生成 → 试听大约 30 秒  
-2. 同一页 → 样例「日语短片」：歌声语言写进提示词，官方表**没有普通话**  
-3. **成曲**页 → 样例「时间轴」：时长和卡点写在提示词里，没有滑杆  
-4. **配乐**页 → 样例「排除」看 `negative_prompt`；样例「可复现」看 seed（不能和一次出几条一起用）
+1. **短片**页 → 样例「器乐吉他」→ 预览 → 生成 → 试听大约 30 秒
+2. 同一页 → 样例「日语短片」：歌声语言写进提示词，官方表**没有普通话**
+3. **成曲**页 → 样例「时间轴」：时长和卡点写在提示词里；更多说明可展开「引导歌曲结构与时间轴」
+4. **配乐**页 → 样例「排除」→ 展开「排除元素与种子设置」查看 `negative_prompt`；样例「可复现」看 seed（不能和多条结果一起用）
 
 ## 4. 输入输出格式
 
@@ -113,7 +127,7 @@ Lyria RealTime（已于 2026-12-15 关闭）、PDF / GCS / File API 大文件、
 
 ## Lyria 4 创作与编辑（2026-12-18 新增）
 
-从顶栏进入 **Lyria 4 创作与编辑**（`/lyria4`），或直接打开本机 `http://127.0.0.1:8004/lyria4`。原 Cloud 三个工作台继续使用 ADC；Lyria 4 独立使用 **Gemini Developer API v1beta / Interactions**，模型 `lyria-4` 为 GA，官方未公布下架日期。服务端设置付费层 `GEMINI_API_KEY`，Cloud Run 通过 Secret Manager 绑定，浏览器不接触密钥。
+从首页模型卡或工作台菜单进入 **Lyria 4 创作与编辑**（`/lyria4`），或直接打开本机 `http://127.0.0.1:8004/lyria4`。原 Cloud 三个工作台继续使用 ADC；Lyria 4 独立使用 **Gemini Developer API v1beta / Interactions**，模型 `lyria-4` 为 GA，官方未公布下架日期。服务端设置付费层 `GEMINI_API_KEY`，Cloud Run 通过 Secret Manager 绑定，浏览器不接触密钥。
 
 | 主要能力 | 演示操作 | 可观察结果 |
 | --- | --- | --- |

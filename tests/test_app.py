@@ -12,11 +12,16 @@ def test_home_and_static(client):
     assert 'id="session-limits"' in home.text
     assert '能撑多久' in home.text
     assert '不是万能' in home.text
+    assert 'id="overview"' in home.text and 'id="models"' in home.text
+    assert 'id="boundaries"' in home.text
+    assert all(name in home.text for name in ('Lyria 4', 'Lyria 3 Clip', 'Lyria 3 Pro', 'Lyria 2'))
+    assert 'href="/lyria4"' in home.text
+    assert client.get('/static/experience.css').status_code == 200
     css = client.get('/static/style.css')
     js = client.get('/static/app.js')
     assert css.status_code == 200 and js.status_code == 200
     assert 'sample.engine===active' in js.text
-    assert '本页场景样例' in js.text
+    assert '从样例开始' in js.text
     assert 'featureBlock' in js.text
     assert '开了会怎样' in js.text
     assert '.limit-impact' in css.text

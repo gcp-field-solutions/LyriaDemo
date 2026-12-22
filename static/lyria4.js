@@ -5,8 +5,8 @@ const storageKey = 'lyria4-demo-v1';
 try { const saved = JSON.parse(localStorage.getItem(storageKey) || '{}'); pending = saved.pending || ''; versions = (saved.versions || []).slice(-12); } catch (_) {}
 const save = () => { try { localStorage.setItem(storageKey, JSON.stringify({pending, versions})); } catch (_) {} };
 function state(message, error = false) { $('status').textContent = message; $('status').classList.toggle('error', error); }
-function controls() { $('generate').disabled = !configured || running || !!pending; $('pause').disabled = !running || !pending; $('resume').disabled = running || !pending; $('forget').disabled = running || !pending; }
-function modeChanged() { const m = $('mode').value; $('reference-box').hidden = !['style', 'arrange'].includes(m); $('previous-box').hidden = m !== 'edit'; }
+function controls() { $('generate').disabled = !configured || running || !!pending; $('pause').disabled = !running || !pending; $('resume').disabled = running || !pending; $('forget').disabled = running || !pending; if(pending) $('task-controls').open=true; }
+function modeChanged() { const m = $('mode').value; $('reference-box').hidden = !['style', 'arrange'].includes(m); $('previous-box').hidden = m !== 'edit'; $('mode-hint').textContent={new:'描述风格、情绪与配器；也可以指定歌词和大致时长。', style:'借鉴参考的音色与氛围，创作一首新曲；不保证复刻旋律。', arrange:'为纯器乐参考重新编曲，尽量保留原有时间结构。', edit:'先选择已完成版本，再描述本轮要改的部分；每轮只做一个声部操作。'}[m]; }
 $('mode').onchange = modeChanged;
 $('recipe').onchange = () => { if ($('recipe').value) $('prompt').value = $('recipe').value; };
 async function json(url, options) { const r = await fetch(url, options); let d; try { d = await r.json(); } catch (_) { throw Error('服务响应无法读取，请检查登录状态后恢复查询。'); } if (!r.ok) throw Error(typeof d.detail === 'string' ? d.detail : `请求失败 (${r.status})`); return d; }

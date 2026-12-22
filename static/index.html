@@ -1,38 +1,85 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>配乐实验室 · Lyria</title><meta name="description" content="按工作台学习 Lyria 3 Clip、Lyria 3 Pro 与 Lyria 2 器乐生成。"><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>配乐实验室 · Lyria</title><meta name="description" content="快速了解 Lyria 音乐生成 API：比较 Lyria 4、3 Pro、3 Clip 与 2 的能力、边界与使用场景。"><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/experience.css"><script src="/static/app.js" defer></script></head>
 <body>
-<header>
-<a class="brand" href="/"><span class="brand-icon">♪</span> 配乐实验室 <span class="brand-sub">分页对照</span></a>
-<nav aria-label="工作台与文档">
-<a href="/lyria4" target="_blank" rel="noopener">Lyria 4 创作与编辑 ↗</a>
-<button class="nav active" data-page="clip">短片</button>
-<button class="nav" data-page="song">成曲</button>
-<button class="nav" data-page="score">配乐</button>
-<button class="nav" data-page="learn">入门指南</button>
-<button class="nav" data-page="sources">官方资料 ↗</button>
-<a href="/models" target="_blank" rel="noopener">模型状态与下架 ↗</a>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="site-header">
+<a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">♫</span><span>配乐实验室<small>LYRIA API EXPLORER</small></span></a>
+<nav aria-label="主导航">
+<a class="nav active" href="#overview" data-page="overview">概览</a>
+<a class="nav" href="#models">模型怎么选</a>
+<a class="nav" href="#boundaries">能力边界</a>
+<details class="nav-menu"><summary>工作台 <span aria-hidden="true">⌄</span></summary><div class="nav-popover">
+<a href="/lyria4">Lyria 4 · 创作与编辑</a>
+<a href="#clip" data-page="clip">Lyria 3 Clip · 短片</a>
+<a href="#song" data-page="song">Lyria 3 Pro · 成曲</a>
+<a href="#score" data-page="score">Lyria 2 · 器乐配乐</a>
+</div></details>
+<details class="nav-menu"><summary>文档 <span aria-hidden="true">⌄</span></summary><div class="nav-popover">
+<a href="#learn" data-page="learn">入门与接入指南</a><a href="#sources" data-page="sources">官方资料</a><a href="/models">模型状态与下架</a>
+</div></details>
 </nav>
-<span class="local">● 本地运行 · Python SDK</span>
+<a class="header-cta" href="/lyria4">开始创作 <span aria-hidden="true">↗</span></a>
+<a id="active-task" class="task-link" href="#clip" hidden></a>
 </header>
-<main>
+<main id="main-content" tabindex="-1">
+<section id="overview" aria-labelledby="overview-title">
+<div class="overview-hero">
+<div class="hero-copy"><div class="eyebrow">GOOGLE LYRIA · 音乐生成 API</div>
+<h1 id="overview-title">把想法，变成<span>音乐。</span></h1>
+<p class="hero-description">从文字或参考素材出发，生成、试听并编辑音乐。</p>
+<div class="hero-actions"><a class="cta-primary" href="/lyria4">试试创作与编辑 <span aria-hidden="true">↗</span></a><a class="cta-text" href="#models">先选适合的模型 <span aria-hidden="true">↓</span></a></div>
+<p class="hero-footnote">预览请求免费 · 点击生成或编辑才发起付费调用</p></div>
+<div class="sound-art" aria-hidden="true"><div class="art-top"><span>IDEA IN. MUSIC OUT.</span><span>01 / LYRIA</span></div><div class="record"><div class="record-label">L<span>LYRIA</span></div></div><div class="waveform"><i style="--h:10%"></i><i style="--h:18%"></i><i style="--h:28%"></i><i style="--h:21%"></i><i style="--h:42%"></i><i style="--h:57%"></i><i style="--h:34%"></i><i style="--h:72%"></i><i style="--h:48%"></i><i style="--h:86%"></i><i style="--h:63%"></i><i style="--h:96%"></i><i style="--h:70%"></i><i style="--h:52%"></i><i style="--h:82%"></i><i style="--h:60%"></i><i style="--h:37%"></i><i style="--h:65%"></i><i style="--h:43%"></i><i style="--h:27%"></i><i style="--h:46%"></i><i style="--h:31%"></i><i style="--h:19%"></i><i style="--h:28%"></i><i style="--h:14%"></i></div><div class="art-bottom"><span>TEXT → MUSIC</span><span>CREATE / REFINE / REPEAT</span></div></div>
+</div>
+<div class="capability-strip" aria-label="主要能力"><span><b>01</b> 文字生成音乐</span><span><b>02</b> 人声或纯器乐</span><span><b>03</b> 图片 / 器乐参考 <small>依模型</small></span><span><b>04</b> 多轮与局部编辑 <small>Lyria 4</small></span></div>
+<section id="models" class="overview-section" aria-labelledby="models-title">
+<div class="section-heading"><div><div class="eyebrow">FIND YOUR MODEL</div><h2 id="models-title">你想做哪一种音乐？</h2></div><p>按任务选模型，比按版本号更直接。</p></div>
+<div class="model-grid">
+<article class="model-card featured"><div class="model-top"><span class="model-number">01 / 创作与编辑</span><span class="stage">GA</span></div><h3>Lyria 4</h3><p class="model-purpose">写完整歌曲，接着一版版修改</p><div class="model-duration">45 秒–5 分钟<small>约 · MP3 / WAV · 48 kHz</small></div><ul><li>文字成曲，支持人声与歌词</li><li>纯器乐参考、直接编曲</li><li>局部改写、续写与声部编辑</li></ul><p class="model-boundary">不接受图片或上传人声</p><a class="model-cta" href="/lyria4">进入创作与编辑 <span aria-hidden="true">↗</span></a></article>
+<article class="model-card"><div class="model-top"><span class="model-number">02 / 短片与循环</span><span class="stage preview-stage-tag">Preview</span></div><h3>Lyria 3 Clip</h3><p class="model-purpose">快速试风格，做一段短配乐</p><div class="model-duration">30 秒<small>约 · MP3 · 44.1 kHz</small></div><ul><li>文字或图片生成音乐</li><li>人声、歌词或纯器乐</li><li>适合短广告、循环与风格试听</li></ul><p class="model-boundary">固定短片，不提供多轮编辑</p><a class="model-cta" href="#clip" data-page="clip">试做短片 <span aria-hidden="true">→</span></a></article>
+<article class="model-card"><div class="model-top"><span class="model-number">03 / 结构化成曲</span><span class="stage preview-stage-tag">Preview</span></div><h3>Lyria 3 Pro</h3><p class="model-purpose">从文字或图片，写出主歌副歌</p><div class="model-duration">最长 184 秒<small>约 · MP3 · 44.1 kHz</small></div><ul><li>文字或图片生成完整歌曲</li><li>支持歌词、段落与时间戳提示</li><li>适合有结构的歌曲与品牌音乐</li></ul><p class="model-boundary">时长由提示词引导，无精确滑杆</p><a class="model-cta" href="#song" data-page="song">试做成曲 <span aria-hidden="true">→</span></a></article>
+<article class="model-card"><div class="model-top"><span class="model-number">04 / 器乐配乐</span><span class="stage">GA</span></div><h3>Lyria 2</h3><p class="model-purpose">只做器乐，需要排除项与种子</p><div class="model-duration">32.8 秒<small>约 · WAV · 48 kHz</small></div><ul><li>英文文字生成纯器乐</li><li>排除不需要的元素</li><li>支持 seed，便于对照实验</li></ul><p class="model-boundary">不支持人声、图片或多轮编辑</p><a class="model-cta" href="#score" data-page="score">试做器乐配乐 <span aria-hidden="true">→</span></a></article>
+</div>
+<p class="model-legend">GA = 正式可用 · Preview = 预览阶段，能力与可用性可能调整。以上是本 Demo 已接入的 4 个工作台。</p>
+<details class="model-comparison"><summary>展开逐项对比与 API 接入差异 <span>输入、编辑、平台与鉴权</span></summary>
+<div class="comparison-scroll" tabindex="0" role="region" aria-label="四个模型能力与接入对照"><table class="model-table"><caption>本 Demo 模型能力对照</caption><thead><tr><th scope="col">能力 / 接入</th><th scope="col">Lyria 4</th><th scope="col">Lyria 3 Clip</th><th scope="col">Lyria 3 Pro</th><th scope="col">Lyria 2</th></tr></thead><tbody>
+<tr><th scope="row">文字生成音乐</th><td>支持</td><td>支持</td><td>支持</td><td>支持，使用美式英语</td></tr>
+<tr><th scope="row">歌声与歌词</th><td>支持</td><td>支持，8 种歌声语言</td><td>支持，8 种歌声语言</td><td>不支持，纯器乐</td></tr>
+<tr><th scope="row">图片参考</th><td>不支持</td><td>JPEG / PNG</td><td>JPEG / PNG</td><td>不支持</td></tr>
+<tr><th scope="row">上传器乐参考</th><td>WAV / MP3</td><td>不支持</td><td>不支持</td><td>不支持</td></tr>
+<tr><th scope="row">多轮 / 局部编辑</th><td>支持，接着已有版本改</td><td>不提供</td><td>不提供</td><td>不提供</td></tr>
+<tr><th scope="row">排除项 / seed</th><td>本 Demo 未开放独立参数</td><td>无独立排除项；Demo 未开放 seed</td><td>无独立排除项；Demo 未开放 seed</td><td>negative_prompt / seed</td></tr>
+<tr><th scope="row">API 平台</th><td>Gemini Developer API</td><td>Google Cloud</td><td>Google Cloud</td><td>Google Cloud</td></tr>
+<tr><th scope="row">接口 / 服务端鉴权</th><td>Interactions · API Key</td><td>Interactions · ADC</td><td>Interactions · ADC</td><td>predict · ADC</td></tr>
+<tr><th scope="row">本 Demo 默认区域</th><td>不使用 Cloud 区域参数</td><td>global</td><td>global</td><td>us-central1</td></tr>
+<tr><th scope="row">模型 ID</th><td><code>lyria-4</code></td><td><code>lyria-3-clip-preview</code></td><td><code>lyria-3-pro-preview</code></td><td><code>lyria-002</code></td></tr>
+</tbody></table></div><p class="hint">版本号不代表所有能力都包含：看图选 Lyria 3，器乐参考和编辑选 Lyria 4。Developer API 另有 Lyria 3.5，本 Demo 未接入；Cloud 与 Developer API 的模型名、鉴权和状态不可互换。</p></details>
+</section>
+<section id="boundaries" class="overview-section boundary-section" aria-labelledby="boundaries-title"><div class="section-heading"><div><div class="eyebrow">KNOW THE BOUNDARIES</div><h2 id="boundaries-title">开始之前，知道这几件事。</h2></div><p>分清模型限制与 Demo 范围。</p></div>
+<div class="boundary-grid"><article><span class="boundary-label">用途</span><h3>生成音乐，不负责念稿或实时对话</h3><p>配乐、歌曲、氛围音乐属于 Lyria。朗读文本请用 TTS，实时语音对话请用 Live API。本 Demo 不提供歌手声音克隆。</p></article><article><span class="boundary-label">输入与控制</span><h3>参考素材和编辑能力，因模型而异</h3><p>Lyria 4 只接受纯器乐参考，不接受图片或上传人声。Lyria 3 可看图，官方 8 种歌声语言未含普通话。提示时长与卡点不保证精确命中。</p></article><article><span class="boundary-label">费用与结果</span><h3>每次生成或编辑计费，作品请下载</h3><p>预览请求不调用模型。停止等待不等于取消云端任务。Lyria 4 浏览器任务入口保留 24 小时，本 Demo 不提供长期作品库。</p></article></div>
+<div class="demo-scope"><strong>Demo 范围</strong><p>图片限 JPEG / PNG；器乐参考限 1 段、20 MB。未接入 PDF / GCS 大文件和 Lyria 3.5。Lyria RealTime 已于 2026-12-15 关闭。</p><a href="/models">查看模型状态与下架记录 ↗</a></div></section>
+<section class="next-step"><div><div class="eyebrow">READY WHEN YOU ARE</div><h2>第一次试？从一段爵士器乐开始。</h2><p>打开工作台，已有描述可直接预览；满意后再生成、试听和下载。</p></div><a class="cta-primary" href="/lyria4">进入 Lyria 4 工作台 ↗</a></section>
+<p class="source-note">能力信息核查：2026-12-22 · 官方依据：<a href="https://aistudio.google.com/docs/models/lyria-4" target="_blank" rel="noopener">Lyria 4</a> / <a href="https://docs.cloud.google.com/gemini/platform/models/lyria/lyria-3" target="_blank" rel="noopener">Lyria 3</a> / <a href="https://docs.cloud.google.com/gemini/platform/reference/models/lyria-music-generation" target="_blank" rel="noopener">Lyria 2</a> · 阶段及下架记录见<a href="/models">模型状态页</a>。</p>
+</section>
+<div id="startup-error" class="notice" role="alert" hidden>工作台配置加载失败。请<a href="/">刷新重试</a>；模型总览仍可阅读。</div>
 <div id="workspaces"></div>
 <section id="learn" hidden>
-<div class="page-title"><div class="eyebrow">LEARN BY LISTENING</div><h1>先搞懂它是什么，再点生成。</h1><p>这是<strong>作曲</strong>，不是念稿，也不是实时对话。顶栏三页不能混用。Lyria <strong>不是万能接口</strong>：不是 Cloud TTS，不是 Gemini Live，也不是无限长电台。</p></div>
+<div class="page-title"><div class="eyebrow">LEARN BY LISTENING</div><h1>先搞懂它是什么，再点生成。</h1><p>这里整理 Cloud 三个工作台的使用方式与接入细节。Lyria <strong>不是万能接口</strong>，模型能力与平台需要分别确认。Lyria 4 的器乐参考与编辑请看<a href="/lyria4#guide">独立能力导览</a>；四模型选型请回<a href="#models">首页对照</a>。</p></div>
 <article class="card mandate"><strong>官方定位：Lyria = 从提示词生成音乐，不是语音需求的统一入口</strong><p>短片：大约 30 秒，先试风格。成曲：最多大约 184 秒，要主歌副歌和人声。配乐：Lyria 2 器乐 WAV，有排除项和 seed。点生成才会计费。</p><p class="not-for">不要用 Lyria 提：TTS 念稿、可打断接待、克隆歌手、普通话流行歌产品、实时合奏。</p></article>
-<article class="card compare-card"><h2>能撑多久：对业务的影响</h2><p class="hint">总表只在这一页。短片 / 成曲 / 配乐各页只写本页会碰到的情况。配额大约每分钟 10 次。成曲常要等一两分钟。</p><div id="session-limits"></div></article>
+<article class="card compare-card"><h2>能撑多久：对业务的影响</h2><p class="hint">以下为 Cloud 三个工作台的使用限制。配额大约每分钟 10 次。成曲常要等一两分钟。</p><div id="session-limits"></div></article>
 <div class="learn-grid">
 <article class="card"><h2>它能干嘛</h2><p>短广告、循环垫乐、片头片尾、看着海报出配乐、指定歌词或时间轴。生成音频带 SynthID。Lyria 3 可人声；Lyria 2 只要器乐。</p></article>
 <article class="card"><h2>三页分别是谁</h2><p>「短片」= Clip，Interactions，global，约 30 秒。「成曲」= Pro，同一条 API，最多约 184 秒。「配乐」= lyria-002 predict，us-central1，WAV 器乐。</p></article>
 <article class="card"><h2>先做这三件事</h2><p>① 短片页生成器乐吉他，听大约 30 秒<br>② 成曲页打开时间轴样例，看时长写在提示词里<br>③ 配乐页试 negative_prompt 和 seed（不能一起开「一次出几条」）</p></article>
 </div>
 <article class="card compare-card"><h2>官方原生支持哪些能力？</h2><p class="hint">核查日期 2026-12-18。Lyria 3 没有 negative_prompt。歌声语言没有普通话。</p><div id="model-rules"></div></article>
-<article class="card compare-card"><h2>三个工作台怎么选？</h2><p class="hint">先对场景，再进对应页。样例不会跨页。</p><div id="compare-models"></div></article>
+<article class="card compare-card"><h2>Cloud 三个工作台怎么选？</h2><p class="hint">先对场景，再进对应页。样例不会跨页。</p><div id="compare-models"></div></article>
 <article class="card compare-card"><h2>短片 / 成曲 / 配乐</h2><p class="hint">这不是三个按钮那么简单：成曲换了模型 ID 和时长；配乐换了 API 和区域。</p><div id="compare-methods"></div></article>
-<article class="card compare-card"><h2>Vertex Interactions、Gemini API、RealTime</h2><p class="hint">原有三页使用 Vertex + ADC。新版请打开顶栏 Lyria 4；它单独使用 Developer API 付费层密钥。</p><div id="compare-api"></div></article>
+<article class="card compare-card"><h2>Vertex Interactions、Gemini API、RealTime</h2><p class="hint">Cloud 三页使用 ADC；Lyria 4 独立使用 Gemini Developer API 付费层密钥。</p><div id="compare-api"></div></article>
 <article class="card compare-card"><h2>什么时候不选 Lyria？</h2><p class="hint">念稿请回 TTS。接待请回 Live。</p><div id="compare-why"></div></article>
 <article class="card compare-card"><h2>业务怎么选型？</h2><p class="hint">定价以官方价目为准。Preview 模型会变。</p><div id="compare-fit"></div></article>
-<article class="card compare-card"><h2>每个开关的业务价值</h2><p class="hint">短片/成曲第 02 步每个开关下面也有同样的说明。</p><div id="feature-value"></div></article>
+<article class="card compare-card"><h2>每个开关的业务价值</h2><p class="hint">工作台的可选项下可展开对应的使用说明。</p><div id="feature-value"></div></article>
 <article class="card compare-card"><h2>本产品还有、网页 Demo 故意没接的能力</h2><p class="hint">只列 Lyria 自己有、但网页当场做不了的能力。TTS、Live、模型出视频都不是「有但没接」。</p><div id="api-out-of-demo"></div></article>
 <div class="button-row"><button class="secondary" id="show-guide">学习指南</button><button class="secondary" id="show-readme">安装与排错 README</button></div>
 <article class="card document" id="guide-content">正在读取学习指南…</article>
@@ -43,6 +90,6 @@
 <article class="card document" id="source-content"></article>
 </section>
 </main>
-<footer><span>♪ 配乐实验室</span><span>学习用 Demo · 非 Google 官方产品 · 每个工作台单独一页</span></footer>
+<footer><span>♪ 配乐实验室</span><span>API 能力体验 Demo · 非 Google 官方产品</span></footer>
 </body>
 </html>
