@@ -17,6 +17,9 @@ def test_home_and_static(client):
     assert all(name in home.text for name in ('Lyria 4', 'Lyria 3 Clip', 'Lyria 3 Pro', 'Lyria 2'))
     assert 'href="/lyria4"' in home.text
     assert client.get('/static/experience.css').status_code == 200
+    for asset in ('task-store.js', 'task-center.js', 'tasks.css'):
+        assert client.get('/static/' + asset).status_code == 200
+        assert '/static/' + asset in home.text
     css = client.get('/static/style.css')
     js = client.get('/static/app.js')
     assert css.status_code == 200 and js.status_code == 200

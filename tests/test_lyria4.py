@@ -81,4 +81,17 @@ def test_actual_steps_response_and_delayed_audio(monkeypatch):
     assert (audio,mime,text)==(raw,"audio/mpeg","Song plan")
     monkeypatch.setattr(l4,'api',lambda *args: {"status":"completed","steps":[{"type":"model_output","content":[{"type":"text","text":"Plan still rendering"}]}]})
     state,hit=l4.get_result('delayed-offline-id')
-    assert state['status']=='in_progress' and hit is None
+    assert state['status']=='in_progress' and state['phase']=='finalizing' and hit is None
+
+
+def test_task_status_preserves_queue_finalizing_and_terminal_failure(client, monkeypatch):
+    monkeypatch.setenv('GEMINI_API_KEY', 'offline-test-value')
+    monkeypatch.setattr(l4, 'api', lambda *a, **kw: {'id': 'phase-fixture', 'status': 'queued'})
+    ticket = client.post('/api/lyria4/jobs', json={'prompt': 'jazz'}).json()['ticket']
+    assert client.get('/api/lyria4/jobs/' + ticket).json()['phase'] == 'queued'
+    monkeypatch.setattr(l4, 'get_result', lambda _id: ({'status': 'in_progress', 'phase': 'finalizing', 'message': '等待最终音频'}, None))
+    finalizing = client.get('/api/lyria4/jobs/' + ticket).json()
+    assert finalizing['phase'] == 'finalizing' and finalizing['message'] == '等待最终音频'
+    monkeypatch.setattr(l4, 'get_result', lambda _id: ({'status': 'incomplete'}, None))
+    failed = client.get('/api/lyria4/jobs/' + ticket).json()
+    assert failed['status'] == 'incomplete' and '生成未完成' in failed['message']

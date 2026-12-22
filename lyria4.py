@@ -163,7 +163,7 @@ def fetch_result(interaction_id):
     if not audio:
         # The provider can mark a background task completed before the final
         # audio step is visible to GET. Keep polling the same interaction.
-        return {'status': 'in_progress', 'message': '歌曲结构已生成，正在等待最终音频。'}, None
+        return {'status': 'in_progress', 'phase': 'finalizing', 'message': '歌曲结构已生成，正在等待最终音频。'}, None
     if mime not in {'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav'}:
         raise HTTPException(502, '返回了不支持的音频格式。')
     with cache_lock:
@@ -212,10 +212,11 @@ def status(ticket: str, request: Request):
     interaction_id = verify_ticket(ticket, request)
     data, hit = get_result(interaction_id)
     if hit:
-        return {'status': 'completed', 'text': hit['text'], 'bytes': hit['bytes'],
+        return {'status': 'completed', 'phase': 'completed', 'text': hit['text'], 'bytes': hit['bytes'],
                 'audio_url': f'/api/lyria4/audio/{ticket}', 'format': hit['path'].suffix[1:]}
     state = data.get('status', 'in_progress')
-    return {'status': state, 'message': '生成失败。请调整提示词或纯器乐参考后再试。' if state in {'failed', 'cancelled'} else data.get('message', '云端正在作曲，可停止等待后恢复查询。')}
+    return {'status': state, 'phase': data.get('phase', state if state in {'queued', 'failed', 'cancelled', 'incomplete'} else 'generating'),
+            'message': '生成未完成。请调整提示词或纯器乐参考后再试。' if state in {'failed', 'cancelled', 'incomplete'} else data.get('message', '云端正在作曲，可停止等待后恢复查询。')}
 
 @router.get('/audio/{ticket}')
 def audio(ticket: str, request: Request, download: bool = False):

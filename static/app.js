@@ -1,6 +1,6 @@
 'use strict';
 const GLOBAL = new Set(['guide-content','source-content','source-links','show-guide','show-readme','model-rules','compare-models','compare-methods','compare-api','compare-why','compare-fit','session-limits','feature-value','api-out-of-demo','workspaces']);
-let catalog, active='clip', busy=false, controller, objectUrl=null, savedConfig=null;
+let catalog, active='clip', busy=false, controller, objectUrl=null, savedConfig=null, streamTaskId='';
 const primed=new Set();
 const outputUrls=new Map();
 const pageImages=new Map();
@@ -178,7 +178,7 @@ ${ok('negative')?`<details class="feature-details"><summary>排除元素与种�
 <p class="workspace-limit">${view.limit}</p>
 <button class="primary" data-id="primary" type="button"><span class="spinner" aria-hidden="true"></span><span class="btn-text">${actionLabel}</span></button>
 <div class="button-row"><button class="secondary" data-id="preview" type="button">预览请求 · 不计费</button><button class="secondary" data-id="stop" type="button" disabled>停止等待</button></div>
-<div class="log-box idle" data-id="log-box" role="status" aria-live="polite"><div class="log-head"><span class="spinner" data-id="log-spinner" hidden></span><strong data-id="log-state">准备开始</strong></div><p data-id="log-summary">预览不调用模型；点击生成会产生费用。</p><pre data-id="log-detail" hidden></pre></div>
+<div class="log-box idle" data-id="log-box" role="status" aria-live="polite"><div class="log-head"><span class="spinner" data-id="log-spinner" hidden></span><strong data-id="log-state">准备开始</strong><span data-id="task-elapsed" class="muted"></span></div><p data-id="log-summary">预览不调用模型；点击生成会产生费用。</p><pre data-id="log-detail" hidden></pre></div>
 <div data-id="empty-output" class="empty"><span aria-hidden="true">♪</span><p>你的音乐会出现在这里。<br>完成后可试听并下载音频。</p></div>
 <div data-id="result" hidden><audio data-id="audio" controls></audio><a class="secondary" data-id="download">下载音频</a><p data-id="metrics" class="hint"></p><pre data-id="lyrics-out" hidden></pre></div>
 <details class="model-detail"><summary>API 接入与服务端配置</summary><label>模型 ID<select data-id="model"></select></label><p data-id="capability" class="hint"></p><p data-id="connection" class="connection-detail">正在读取配置…</p></details>
@@ -199,8 +199,6 @@ function setBusy(value){
   if(primary){primary.disabled=value; primary.classList.toggle('busy',value);}
   if(preview) preview.disabled=value;
   if(stop) stop.disabled=!value;
-  const task=document.getElementById('active-task');
-  task.hidden=!value; task.href='#'+active; task.textContent=workspacePresentation[active].name+' · 进行中 →';
   document.querySelectorAll('[data-page]').forEach(link=>{
     if(value && ['clip','song','score'].includes(link.dataset.page) && link.dataset.page!==active) link.setAttribute('aria-disabled','true');
     else link.removeAttribute('aria-disabled');
@@ -211,7 +209,7 @@ async function post(url, body, signal){
   if(!response.ok){
     let detail='';
     try{const data=await response.json(); detail=typeof data.detail==='string'?data.detail:(data.detail&&data.detail.message)||JSON.stringify(data.detail||data);}catch{detail=await response.text();}
-    const err=Error(detail||('HTTP '+response.status)); err.detail=detail; throw err;
+    const err=Error(detail||('HTTP '+response.status)); err.detail=detail; err.status=response.status; throw err;
   }
   return response;
 }
@@ -234,6 +232,7 @@ async function generate(){
     return;
   }
   controller=new AbortController();
+  const task=window.lyriaTasks.add({engine:active,label:workspacePresentation[active].name+' · 生成',summary:r.prompt.slice(0,160),message:'正在提交音乐请求。'});streamTaskId=task.id;
   setBusy(true);
   report('loading', active==='song'?'正在生成成曲，可能要等一两分钟…':'正在生成…');
   if($('status')) $('status').textContent='已提交';
@@ -248,7 +247,7 @@ async function generate(){
       if(!line.trim()) return;
       let e; try{e=JSON.parse(line);}catch{const err=Error('服务器返回无法解析的数据。'); err.detail=line.slice(0,4000); throw err;}
       if(e.type==='error'){const err=Error(e.message||'生成失败'); err.detail=e.detail||''; throw err;}
-      if(e.type==='start') report('loading',`已连接 ${e.model} · ${e.location}…`,(e.warnings||[]).join('\n'));
+      if(e.type==='start'){window.lyriaTasks.patch(task.id,{status:'generating',message:'云端正在生成音乐；此工作台使用页面连接，请保留本页。'});report('loading',`云端正在生成音乐…`,(e.warnings||[]).join('\n'));}
       if(e.type==='done'){
         if(!e.audio) throw Error('没有收到音频。');
         done=true;
@@ -271,6 +270,7 @@ async function generate(){
           if(e.text){lyrics.hidden=false; lyrics.textContent=e.text;}
           else {lyrics.hidden=true; lyrics.textContent='';}
         }
+        window.lyriaTasks.patch(task.id,{status:'completed',message:'音乐已完成，请返回本页试听并及时下载。'});
         report('ok','生成成功。请试听。', metrics+(e.text?'\n'+e.text.slice(0,1200):''));
       }
     }
@@ -283,13 +283,15 @@ async function generate(){
     }
     pending+=decoder.decode();
     if(pending.trim()) handle(pending);
-    if(!done) throw Error('连接提前结束，没有收到完成标记。请重新生成。');
+    if(!done){const error=Error('连接提前结束，尚未确认生成结果；云端请求仍可能计费。');error.interrupted=true;throw error;}
   }catch(e){
     if($('result')) $('result').hidden=true;
     if($('empty-output')) $('empty-output').hidden=false;
     if($('status')) $('status').textContent=e.name==='AbortError'?'已停止':'未完成';
+    const interrupted=e.name==='AbortError'||e.name==='TypeError'||e.interrupted||e.status>=500;
+    window.lyriaTasks.patch(task.id,{status:interrupted?'interrupted':'failed',message:interrupted?'连接已断开或已停止等待；云端请求仍可能计费。此 Cloud 工作台无法恢复同一次生成。':(e.message||'生成失败。')});
     fail(e,'生成失败');
-  }finally{setBusy(false);}
+  }finally{streamTaskId='';setBusy(false);}
 }
 function stopAll(){
   if(controller) controller.abort();
@@ -467,5 +469,6 @@ window.addEventListener('hashchange',()=>{
 });
 $('show-guide').onclick=()=>loadDoc('guide','guide-content').catch(e=>{$('guide-content').textContent='文档加载失败：'+e.message;});
 $('show-readme').onclick=()=>loadDoc('readme','guide-content').catch(e=>{$('guide-content').textContent='文档加载失败：'+e.message;});
+window.addEventListener('lyria-task-tick',()=>{if(streamTaskId){const task=window.lyriaTasks.get(streamTaskId), el=$('task-elapsed');if(task && el)el.textContent='已等待 '+window.lyriaTaskDuration(task);}});
 window.addEventListener('beforeunload',()=>{controller?.abort(); outputUrls.forEach(url=>URL.revokeObjectURL(url));});
 init();

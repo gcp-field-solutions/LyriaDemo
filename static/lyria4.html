@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyria 4 · 创作与编辑</title><meta name="description" content="用 Lyria 4 从文字创作音乐、参考纯器乐，并逐版编辑、试听与下载。"><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/studio.css"><link rel="stylesheet" href="/static/experience.css"><script src="/static/lyria4.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyria 4 · 创作与编辑</title><meta name="description" content="用 Lyria 4 从文字创作音乐、参考纯器乐，并逐版编辑、试听与下载。"><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/studio.css"><link rel="stylesheet" href="/static/experience.css"><link rel="stylesheet" href="/static/tasks.css"><script src="/static/task-store.js" defer></script><script src="/static/task-center.js" defer></script><script src="/static/lyria4.js" defer></script></head>
 <body>
 <a class="skip-link" href="#main-content">跳到主要内容</a>
 <header class="site-header"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">♫</span><span>配乐实验室<small>LYRIA API EXPLORER</small></span></a><nav aria-label="主导航"><a class="nav" href="/">概览</a><a class="nav" href="/#models">模型怎么选</a><a class="nav" href="/#boundaries">能力边界</a><details class="nav-menu"><summary>文档 <span aria-hidden="true">⌄</span></summary><div class="nav-popover"><a href="#guide">Lyria 4 官方能力导览</a><a href="/#learn">入门与接入指南</a><a href="/models">模型状态与下架</a></div></details></nav><span class="stage">Lyria 4 · GA</span></header>
@@ -22,8 +22,16 @@
 </form>
 <details><summary>查看 API 请求预览</summary><pre id="payload">先点「预览请求」。</pre></details>
 </section>
-<section class="card"><h2><span class="step">02</span> 试听与继续修改</h2><p id="status" role="status" aria-live="polite">正在检查服务端配置…</p><p class="workspace-limit">支持纯器乐参考，不接受图片或上传人声。时长由模型决定，无法保证精确卡点。</p><div class="button-row generate-actions"><button type="submit" form="form" id="generate">生成这一版</button><button type="button" class="secondary" id="preview">预览请求 · 不计费</button></div><p class="hint">每次生成或编辑均计费；试听、下载和恢复查询不会重新生成。</p><div id="results"><p class="empty">第一版完成后，在这里试听、下载，或选择「接着修改」。</p></div>
-<details class="task-controls" id="task-controls"><summary>任务控制与恢复</summary><div class="button-row"><button class="secondary" id="pause" disabled>停止等待</button><button class="secondary" id="resume" disabled>恢复查询</button><button class="secondary" id="forget" disabled>放弃追踪此任务</button></div><p class="hint">停止等待不会取消云端作曲。任务凭证在本浏览器保留 24 小时，刷新后可恢复查询。放弃追踪只移除入口，不会退款或取消云端生成。请及时下载作品。</p></details>
+<section class="card"><h2><span class="step">02</span> 试听与继续修改</h2><p id="status" role="status" aria-live="polite">正在检查服务端配置…</p><p class="workspace-limit">支持纯器乐参考，不接受图片或上传人声。时长由模型决定，无法保证精确卡点。</p><div class="button-row generate-actions"><button type="submit" form="form" id="generate">生成这一版</button><button type="button" class="secondary" id="preview">预览请求 · 不计费</button></div><p class="hint">每次生成或编辑均计费；试听、下载和恢复查询不会重新生成。</p><p id="preview-status" role="status" aria-live="polite"></p>
+<div id="generation-progress" class="task-progress" hidden>
+<div class="task-progress-top"><strong><span class="task-pulse" aria-hidden="true"></span><span id="task-stage" role="status" aria-live="polite"></span></strong><span id="task-elapsed" class="task-progress-time"></span></div>
+<ol class="task-steps" aria-label="生成阶段"><li>提交任务</li><li>排队 / 作曲</li><li>获取音频</li><li>可试听</li></ol>
+<p id="task-message"></p><small id="task-last-checked"></small>
+<div class="task-progress-actions"><button type="button" id="pause" disabled>停止等待</button><button type="button" id="resume" disabled>恢复查询</button><button type="button" id="forget" disabled>放弃追踪此任务</button><button type="button" id="open-messages">打开消息盒子</button></div>
+<small>停止等待不会取消云端作曲。刷新或切页后，可在顶栏「消息」中继续查询同一任务。</small>
+</div>
+<div id="results"><p class="empty">第一版完成后，在这里试听、下载，或选择「接着修改」。</p></div>
+
 </section></div>
 <section class="card studio-guide" id="guide"><h2>了解能力，再接入你的产品</h2><div class="guide-grid">
 <article><h3>文字生成完整歌曲</h3><p>指定风格、结构、歌词和大致时长。MP3 / WAV，48 kHz 立体声；约 45 秒至 5 分钟。</p><a href="https://aistudio.google.com/docs/models/lyria-4" target="_blank" rel="noopener">模型规格与可用状态 ↗</a></article>
