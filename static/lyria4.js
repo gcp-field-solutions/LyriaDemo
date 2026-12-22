@@ -47,14 +47,15 @@ function showProgress() {
  if(!task)return;
  box.dataset.state=task.status;box.dataset.active=String(LyriaTaskStore.live.has(task.status));
  $('task-stage').textContent=LyriaTaskStore.labels[task.status];$('task-message').textContent=task.message||'音乐已完成，可在下方试听。';
- const checking=task.lastCheckedAt?new Date(task.lastCheckedAt).toLocaleTimeString('zh-CN'):'尚未取得查询结果';
+ const history=task.label==='Lyria 4 · 历史版本'&&!task.lastCheckedAt;
+ const checking=history?'从已有版本恢复；查看或试听不会重新生成。':task.lastCheckedAt?new Date(task.lastCheckedAt).toLocaleTimeString('zh-CN'):'尚未取得查询结果';
  $('task-last-checked').textContent=(task.lastCheckedAt?'最近查询：':'')+checking+(tasks.storageAvailable?'':' · 浏览器无法保存记录，请勿刷新或离开。');
  const stage={submitting:0,queued:1,generating:1,finalizing:2,completed:3}[task.status];
  $('generation-progress').querySelectorAll('.task-steps li').forEach((li,i)=>{li.classList.toggle('reached',stage!==undefined&&i<=stage);li.classList.toggle('current',i===stage);if(i===stage)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
  tick();
 }
 function tick() {
- const task=currentTask();if(task)$('task-elapsed').textContent=(LyriaTaskStore.live.has(task.status)?'已等待 ':'提交后 ')+window.lyriaTaskDuration(task);
+ const task=currentTask();if(task)$('task-elapsed').textContent=task.label==='Lyria 4 · 历史版本'&&!task.lastCheckedAt?'生成耗时未记录':(LyriaTaskStore.live.has(task.status)?'已等待 ':'提交后 ')+window.lyriaTaskDuration(task);
 }
 function renderResults() {
  const versions=tasks.list().filter(t=>t.engine==='lyria4' && t.status==='completed' && t.result).sort((a,b)=>a.startedAt-b.startedAt);

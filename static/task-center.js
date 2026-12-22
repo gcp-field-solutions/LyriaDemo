@@ -14,6 +14,7 @@
   const notice=document.createElement('span');notice.className='message-sr';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');document.body.append(notice);
   const seenStates=new Map();let opened=false;
   function duration(task) {
+    if(task.label==='Lyria 4 · 历史版本' && !task.lastCheckedAt)return '未记录';
     const end=live.has(task.status)||['paused','unknown'].includes(task.status)?Date.now():(task.endedAt||task.updatedAt);
     const seconds=Math.max(0,Math.floor((end-task.startedAt)/1000));
     return seconds<60?seconds+' 秒':Math.floor(seconds/60)+' 分 '+seconds%60+' 秒';
@@ -48,7 +49,7 @@
       const message=document.createElement('p');message.className='message-detail';message.textContent=task.message||'已生成的音乐可在工作台查看。';
       const meta=document.createElement('p');meta.className='message-meta';
       const date=new Date(task.startedAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-      meta.textContent=date+' · ';const elapsed=document.createElement('span');elapsed.dataset.taskElapsed=task.id;elapsed.textContent=(live.has(task.status)?'已等待 ':'用时 ')+duration(task);meta.append(elapsed);
+      meta.textContent=task.label==='Lyria 4 · 历史版本' && !task.lastCheckedAt?'历史版本 · ':date+' · ';const elapsed=document.createElement('span');elapsed.dataset.taskElapsed=task.id;elapsed.textContent=(live.has(task.status)?'已等待 ':'用时 ')+duration(task);meta.append(elapsed);
       const actions=document.createElement('div');actions.className='message-actions';
       if(task.engine==='lyria4') {
         if(task.status==='completed' && task.result) link(actions,'查看结果',`/lyria4#task-${task.id}`);
